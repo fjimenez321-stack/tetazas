@@ -68,6 +68,44 @@ En `Codigo.gs` → `HOME_MIN` es el monto mínimo en productos para ofrecer desp
 ## Tipos de tazón (carrito)
 En `Codigo.gs` → `VARIANTS` defines los tipos y su recargo por unidad; en `COLORS`, los colores del tazón con interior de color. El sitio los toma del script, así que basta con cambiarlos ahí (y publicar una nueva versión).
 
+## Catálogo de productos ("Todo lo que hago")
+Los productos que no son diseños de tazón (poleras, mousepads, puzzles, botellas, shoperos, mates, combos y extras) viven en **`catalogo.json`**. No pasan por el carrito: el cliente elige opciones, escribe qué quiere y el botón abre WhatsApp con el mensaje ya armado. Los diseños de tazón con carrito siguen saliendo de Drive, igual que antes.
+
+Cada producto es un bloque así:
+```json
+{
+  "id": "polera-infantil",          ← único, sin espacios
+  "categoria": "ropa",              ← id de una de las "categorias"
+  "nombre": "Polera infantil personalizada",
+  "precio": 8000,                   ← sin puntos; null = "Consultar"
+  "desde": false,                   ← true muestra "desde $8.000"
+  "oferta": "2 x $15.000",          ← etiqueta amarilla (opcional)
+  "fotos": ["img/catalogo/polera-1.webp", "img/catalogo/polera-2.webp"],
+  "imagen": "",                     ← portada si no hay fotos
+  "dibujo": "polera",               ← dibujo de reemplazo mientras no haya foto
+  "desc": "Texto con **negrita** y listas con - al inicio",
+  "opciones": ["Talla 2", "Talla 4"],
+  "accion": "whatsapp",             ← whatsapp · disenos · carrito · taller
+  "destacado": true,                ← aparece primero en "Todos"
+  "fuente": "marketplace",          ← de dónde salió
+  "marketplace_id": "1849174829709634",  ← número de la publicación (evita duplicados)
+  "publicado": "2026-12-24"
+}
+```
+- **Fotos:** súbelas a `img/catalogo/` (cuadradas, ~800 px, `.webp` o `.jpg`). Sin fotos se muestra un dibujo (`taza`, `taza-magica`, `taza-color`, `taza-grande`, `empavonada`, `polera`, `mousepad`, `puzzle`, `botella`, `shopero`, `mate`, `combo`, `combo-puzzle`, `bolsa`, `pincel`).
+- **Precios:** si cambias el precio de un tazón o sus recargos, cámbialo también en `Codigo.gs` (el carrito cobra con esos valores).
+- `catalogo.json` se carga siempre desde la red, así que no hace falta subir `VERSION` en `sw.js` al cambiarlo.
+
+## Copiar publicaciones de Facebook Marketplace al catálogo
+Facebook no deja leer Marketplace desde fuera, así que se hace con Claude en Chrome desde tu computador, donde ya tienes la sesión abierta:
+1. Abre tus publicaciones en Marketplace (*Marketplace → Tus publicaciones*).
+2. Pídele a Claude: "copia mis publicaciones de Marketplace al catálogo de tetazas". Por cada publicación activa lee el título, precio, descripción y fotos.
+3. Si ya hay un producto con ese `marketplace_id`, solo actualiza precio, texto y fotos; si no, crea uno nuevo con `"fuente": "marketplace"`. Elige la `categoria` y el `dibujo` según el tipo de producto.
+4. Guarda las fotos en `img/catalogo/<id>-1.webp`, `-2.webp`… y abre un PR con los cambios para que lo revises antes de publicar.
+5. Las publicaciones vendidas o eliminadas se marcan para que decidas si se quitan del catálogo.
+
+El texto de la publicación se copia como descripción, pero sin teléfonos, direcciones ni horarios de entrega (esos están en el sitio).
+
 ## Instalar como app
 El sitio se puede instalar en el celular (manifest + service worker):
 - **Android / Chrome:** aparece el botón **⬇ Instalar** junto al carrito.
