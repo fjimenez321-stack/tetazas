@@ -36,8 +36,8 @@ const CONFIG = {
   EXTRA_ELEMENT: 1000,   // recargo por tazón con más de una foto o frase
   CUSTOM_PRICE: 5000,    // Taller: diseño desde cero, precio base por tazón (referencial)
   MAX_REF_PHOTOS: 4,     // Taller: fotos de referencia por solicitud
-  MAX_DESC: 1500,
-  MAX_IMAGES: 10,        // fotos máximas por producto        // largo máximo de cada descripción
+  MAX_DESC: 1500,        // largo máximo de cada descripción
+  MAX_IMAGES: 10,        // fotos máximas por producto
   // Tipos de tazón que el cliente elige en el carrito (extra = recargo por unidad)
   VARIANTS: [
     { key: 'clasico', label: 'Clásico blanco 11 oz', extra: 0, size: 'tazón 11 oz', area: { w: 22, h: 8 } },
