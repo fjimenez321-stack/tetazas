@@ -875,7 +875,7 @@ function addToCart(id){
   toast(left > 0 ? `Agregado · te falta ${left} para el mínimo` : 'Agregado al carrito');
 }
 
-function openPanel(v){ view = v; render(); document.body.classList.add('panel-on'); $('#panel').classList.add('on'); $('#scrim').classList.add('on'); $('#panel').setAttribute('aria-hidden','false'); }
+function openPanel(v){ view = v; render(); $('#panel').setAttribute('aria-label', $('#pTitle').textContent); document.body.classList.add('panel-on'); $('#panel').classList.add('on'); $('#scrim').classList.add('on'); $('#panel').setAttribute('aria-hidden','false'); }
 function closePanel(){ document.body.classList.remove('panel-on'); $('#panel').classList.remove('on'); $('#scrim').classList.remove('on'); $('#panel').setAttribute('aria-hidden','true'); }
 $('#openCart').onclick = () => openPanel('cart');
 $('#closePanel').onclick = $('#scrim').onclick = closePanel;

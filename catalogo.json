@@ -66,7 +66,7 @@
       "precio": 8000, "desde": false, "oferta": "2 x $15.000",
       "imagen": "", "fotos": [], "dibujo": "polera",
       "desc": "Polera de algodón con el dibujo, nombre o foto que quieras.\n\n- Tallas 2 a 12 años\n- Estampado en sublimación y vinilo\n- Ideal para cumpleaños y fotos familiares",
-      "opciones": ["Talla 2", "4", "6", "8", "10", "12"],
+      "opciones": ["Talla 2", "Talla 4", "Talla 6", "Talla 8", "Talla 10", "Talla 12"],
       "accion": "whatsapp",
       "fuente": "", "marketplace_id": "", "publicado": ""
     },
