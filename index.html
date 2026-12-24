@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Té-tazas</title>
-<meta name="description" content="Regalos personalizados en Viña del Mar: tazones desde $3.500, poleras para niños, mousepads, puzzles, botellas y packs de regalo. Entrega en estaciones o retiro en Recreo.">
+<meta name="description" content="Regalos personalizados en Viña del Mar: tazones desde $3.000, poleras para niños, mousepads, puzzles, botellas y packs de regalo. Entrega en estaciones o retiro en Recreo.">
 <link rel="icon" href="img/icono.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf3e9">
@@ -352,6 +352,9 @@ footer img.foot-logo{width:120px;height:auto}
 .warn,.opts select.need{color:#b4361c}
 .opts select.need{border-color:#b4361c}
 .sec-lead{margin:-4px 0 12px}
+.sum.pair span{color:var(--ok);font-weight:600;font-size:.9rem}
+.st-fee{font-size:.84rem;color:var(--muted);margin:-2px 0 8px}
+.st-fee:empty{display:none}
 .add{border-radius:999px}
 
 /* Todo lo que hago */
@@ -422,7 +425,8 @@ footer{padding-bottom:84px}
     <h1>Regalos con tu foto, <span>hechos con cariño</span></h1>
     <p>Tazones, poleras para niños, mousepads, puzzles, botellas y packs de regalo con tu foto, nombre o frase. Te mostramos el diseño antes de imprimir y lo ajustamos hasta que quede como lo imaginas.</p>
     <div class="pills">
-      <span class="pill hot">Tazones desde $3.500</span>
+      <span class="pill hot">Tazones 2 x $5.000</span>
+      <span class="pill">Entrega gratis en estaciones de Viña</span>
       <span class="pill" id="pillMin">Mínimo 2 unidades</span>
       <span class="pill">Entrega en estaciones</span>
       <span class="pill">Retiro en Recreo, Viña</span>
@@ -472,8 +476,8 @@ footer{padding-bottom:84px}
 
 <div class="titled"><h2 class="ttl"><img src="img/ic-sonrisa.webp" alt="">Horarios</h2></div>
 <section class="hours" aria-label="Horarios">
-  <div class="hours-card"><h3><i>🚉</i>Entregas en estaciones</h3><div id="hoursList"><small>Cargando horarios…</small></div></div>
-  <div class="hours-card"><h3><i>🏠</i>Retiro en Recreo</h3><span class="big" id="pickHours"></span><small>Coordinamos la dirección al confirmar tu pedido.</small></div>
+  <div class="hours-card"><h3><i>🚉</i>Entregas en estaciones</h3><p class="st-fee" id="stFee"></p><div id="hoursList"><small>Cargando horarios…</small></div></div>
+  <div class="hours-card"><h3><i>🏠</i>Retiro en Recreo</h3><span class="big" id="pickHours"></span><small>Coordinamos el horario por WhatsApp al confirmar tu pedido.</small></div>
 </section>
 
 <main class="wrap" id="catalogo">
@@ -635,14 +639,18 @@ const CONFIG = {
   DEPOSIT_PCT: 50,           // ídem
   // Se reemplazan por los del script al cargar (Codigo.gs > VARIANTS / COLORS)
   VARIANTS: [
-    { key: 'clasico', label: 'Clásico blanco 11 oz', extra: 0, size: 'tazón 11 oz', area: { w: 22, h: 8 } },
-    { key: 'magico',  label: 'Mágico', extra: 2000, size: 'tazón mágico 11 oz', area: { w: 22, h: 8 },
+    { key: 'clasico', label: 'Clásico blanco 11 oz', price: 3000, extra: 0, size: 'tazón 11 oz', area: { w: 22, h: 8 } },
+    { key: 'magico',  label: 'Mágico', price: 5500, extra: 2500, size: 'tazón mágico 11 oz', area: { w: 22, h: 8 },
       hint: 'Tazón mágico: revela su diseño con el calor al servir una bebida caliente.' },
-    { key: 'color',   label: 'Interior de color', extra: 2000, size: 'tazón de color 11 oz', area: { w: 22, h: 8 },
+    { key: 'color',   label: 'Interior de color', price: 4000, extra: 1000, size: 'tazón de color 11 oz', area: { w: 22, h: 8 },
       hint: 'Por defecto los tazones son blancos. Con esta opción el interior y el asa van en color: rojo, amarillo o azul.' },
-    { key: 'oz16',    label: 'Grande 16 oz', extra: 2000, size: 'tazón 16 oz',
+    { key: 'oz16',    label: 'Grande 16 oz', price: 5000, extra: 2000, size: 'tazón 16 oz',
       area: { w: 23, h: 9.5 } }   // ← confirma esta medida con tu plantilla de 16 oz
   ],
+  // Se reemplazan por los del script al cargar (Codigo.gs > PAIR_DISCOUNT / STATION_FEE / FREE_STATIONS)
+  PAIR_DISCOUNT: 1000,       // descuento por cada 2 tazones (2 blancos = $5.000)
+  STATION_FEE: 500,          // entrega en estaciones fuera de Viña
+  FREE_STATIONS: ['Recreo', 'Miramar', 'Viña del Mar', 'Hospital', 'Chorrillos', 'El Salto'],
   COLORS: ['Rojo', 'Amarillo', 'Azul'],
   EXTRA_ELEMENT: 1000,       // recargo por tazón con más de una foto o frase
   CUSTOM_PRICE: 5000,        // Taller: diseño desde cero, por tazón (referencial)
@@ -657,8 +665,9 @@ const CONFIG = {
     { name: 'Viña del Mar', fee: 3000 }, { name: 'Valparaíso', fee: 3500 }, { name: 'Limache', fee: 3500 }
   ],
   RETENTION_DAYS: 90,        // igual que en Codigo.gs: días hasta borrar fotos de clientes
-  PICKUP: 'Retiro en Recreo, Viña del Mar',
-  PICKUP_HOURS: 'Todos los días, 16:00 a 19:00',
+  PICKUP: 'Retiro en Recreo (altura de la Copec de Agua Santa)',
+  PICKUP_PLACE: 'Altura de la Copec de Agua Santa',
+  PICKUP_HOURS: 'horario a coordinar',
   STATIONS: ['Puerto','Bellavista','Francia','Barón','Portales','Recreo','Miramar','Viña del Mar',
              'Hospital','Chorrillos','El Salto','Valencia','Quilpué','El Sol','El Belloto',
              'Las Américas','La Concepción','Villa Alemana','Sargento Aldea','Peñablanca','Limache'],
@@ -706,7 +715,7 @@ $('#footName').textContent = CONFIG.STORE_NAME;
 document.addEventListener('click', e => { if (e.target.closest('[data-privacy], #openPrivacy')) openPanel('privacy'); });
 
 /* Horarios */
-$('#pickHours').textContent = CONFIG.PICKUP_HOURS;
+$('#pickHours').textContent = CONFIG.PICKUP_PLACE;
 
 /* ── Horarios ── */
 const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
@@ -793,12 +802,16 @@ async function loadCatalog(){
       if (d.homeMin != null) CONFIG.HOME_MIN = d.homeMin;
       if (Array.isArray(d.homeZones)) CONFIG.HOME_ZONES = d.homeZones;
       if (d.depositPct != null) CONFIG.DEPOSIT_PCT = d.depositPct;
+      // Si el script aún no tiene estos valores (versión anterior), no se aplican: así el sitio cobra lo mismo que el script
+      CONFIG.PAIR_DISCOUNT = d.pairDiscount ?? 0;
+      CONFIG.STATION_FEE = d.stationFee ?? 0;
+      if (Array.isArray(d.freeStations)) CONFIG.FREE_STATIONS = d.freeStations;
     } catch (e) {
       $('#grid').innerHTML = '<p class="state" style="grid-column:1/-1">No pudimos cargar el catálogo. Intenta de nuevo en unos minutos.</p>';
       return;
     }
   }
-  renderHours();
+  renderHours(); renderStationFee();
   $('#pillMin').textContent = 'Mínimo ' + CONFIG.MIN_UNITS + ' unidades';
   $('#pillHome').hidden = !CONFIG.HOME_ZONES.length;
   $('#pillHome').textContent = 'Despacho a domicilio desde ' + money(CONFIG.HOME_MIN);
@@ -855,7 +868,8 @@ const units = () => cart.reduce((s, c) => s + c.qty * (byId(c.id)?.pack ? byId(c
 const variant = c => CONFIG.VARIANTS.find(v => v.key === c.variant) || CONFIG.VARIANTS[0];
 const unitPrice = c => {
   const p = byId(c.id); if (!p) return 0;
-  return p.pack ? packTotal(p) : p.price + variant(c).extra + (c.extra ? CONFIG.EXTRA_ELEMENT : 0);
+  const v = variant(c);
+  return p.pack ? packTotal(p) : (v.price != null ? v.price : p.price + v.extra) + (c.extra ? CONFIG.EXTRA_ELEMENT : 0);
 };
 const variantText = c => {
   const p = byId(c.id);
@@ -863,7 +877,15 @@ const variantText = c => {
   return variant(c).label + (variant(c).key === 'color' && c.color ? ' · ' + c.color.toLowerCase() : '') +
          (c.extra ? ' · más de una foto o frase' : '');
 };
-const total = () => cart.reduce((s, c) => s + c.qty * unitPrice(c), 0);
+const mugUnits = () => cart.reduce((s, c) => s + (byId(c.id)?.pack ? 0 : c.qty), 0);
+const pairOff = () => Math.floor(mugUnits() / 2) * (CONFIG.PAIR_DISCOUNT || 0);
+const total = () => cart.reduce((s, c) => s + c.qty * unitPrice(c), 0) - pairOff();
+const stationFee = v => { const m = /^Estación (.+)$/.exec(v || '');
+  return m && !CONFIG.FREE_STATIONS.includes(m[1]) ? (CONFIG.STATION_FEE || 0) : 0; };
+function renderStationFee(){
+  $('#stFee').textContent = CONFIG.STATION_FEE
+    ? `Gratis en estaciones de Viña (${CONFIG.FREE_STATIONS.join(', ')}). En las demás, +${money(CONFIG.STATION_FEE)} por pedido.` : '';
+}
 const deposit = t => Math.ceil(t * CONFIG.DEPOSIT_PCT / 100 / 100) * 100;
 const homeZone = v => String(v || '').startsWith('Domicilio ')
   ? CONFIG.HOME_ZONES.find(z => z.name === v.slice(10)) : null;
@@ -987,6 +1009,7 @@ function renderCart(){
   const noColor = cart.some(c => !byId(c.id)?.pack && variant(c).key === 'color' && !c.color);
   $('#pFoot').innerHTML = `
     ${noColor ? '<div class="warn">Elige el color de los tazones con interior de color.</div>' : ''}
+    ${pairOff() ? `<div class="sum pair"><span>Precio por pares</span><span>−${money(pairOff())}</span></div>` : ''}
     <div class="sum"><span>${units()} unidad${units() === 1 ? '' : 'es'}</span><b>${money(total())}</b></div>
     ${left > 0 ? `<div class="warn">Agrega ${left} más para completar el mínimo de ${CONFIG.MIN_UNITS}.</div>` : ''}
     <button class="cta" id="toForm" ${left > 0 || noColor ? 'disabled' : ''}>Continuar</button>`;
@@ -1024,7 +1047,8 @@ function renderForm(){
           <option value="">Elige una opción…</option>
           <option>${esc(CONFIG.PICKUP)}</option>
           <optgroup label="Entrega en estación">
-            ${CONFIG.STATIONS.map(s => `<option value="Estación ${esc(s)}">Estación ${esc(s)}</option>`).join('')}
+            ${CONFIG.STATIONS.map(s => { const f = stationFee('Estación ' + s);
+              return `<option value="Estación ${esc(s)}">Estación ${esc(s)}${CONFIG.STATION_FEE ? (f ? ' (+' + money(f) + ')' : ' (gratis)') : ''}</option>`; }).join('')}
           </optgroup>
           ${CONFIG.HOME_ZONES.length ? `<optgroup label="Despacho a domicilio${canHome ? '' : ' (pedidos desde ' + money(CONFIG.HOME_MIN) + ')'}">
             ${CONFIG.HOME_ZONES.map(z => `<option value="Domicilio ${esc(z.name)}"${canHome ? '' : ' disabled'}>Domicilio · ${esc(z.name)} (+${money(z.fee)})</option>`).join('')}
@@ -1052,10 +1076,12 @@ function renderForm(){
     </form>`;
   const form = $('#orderForm');
   const renderResume = () => {
-    const z = homeZone(form.delivery.value), fee = z ? z.fee : 0, g = t + fee;
+    const z = homeZone(form.delivery.value), sf = stationFee(form.delivery.value), fee = (z ? z.fee : 0) + sf, g = t + fee;
     $('#resume').innerHTML =
       cart.map(c => `<li><span>${c.qty} × ${esc(byId(c.id).name)}<br><small>${esc(variantText(c))}</small></span><span>${money(c.qty * unitPrice(c))}</span></li>`).join('') +
-      (z ? `<li><span>Despacho a domicilio · ${esc(z.name)}</span><span>${money(fee)}</span></li>` : '') +
+      (pairOff() ? `<li><span>Precio por pares</span><span>−${money(pairOff())}</span></li>` : '') +
+      (z ? `<li><span>Despacho a domicilio · ${esc(z.name)}</span><span>${money(z.fee)}</span></li>` : '') +
+      (sf ? `<li><span>Entrega en ${esc(form.delivery.value)}</span><span>${money(sf)}</span></li>` : '') +
       `<li style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><b>Total</b><b>${money(g)}</b></li>
        <li><span>Abono por transferencia (${CONFIG.DEPOSIT_PCT}%)</span><span>${money(deposit(g))}</span></li>
        <li><span>Resto al recibir</span><span>${money(g - deposit(g))}</span></li>`;
@@ -1068,7 +1094,7 @@ function renderForm(){
     $('#slotWrap').hidden = !station || !free.length;
     form.slot.innerHTML = '<option value="">Elige un horario…</option>' +
       free.map(s => `<option value="${esc(slotKey(s))}">${esc(s.day)} · ${esc(s.from)} a ${esc(s.to)}</option>`).join('');
-    $('#slotHint').textContent = v === CONFIG.PICKUP ? 'Horario de retiro: ' + CONFIG.PICKUP_HOURS + '.'
+    $('#slotHint').textContent = v === CONFIG.PICKUP ? 'El horario de retiro lo coordinamos por WhatsApp.'
       : station && !free.length ? 'Por ahora no quedan horarios libres en esta estación. Elige otra o retiro en Recreo.' : '';
   };
   form.delivery.onchange = syncSlot;
@@ -1138,7 +1164,7 @@ async function submitOrder(){
     let res;
     if (!CONFIG.API_URL){
       await new Promise(r => setTimeout(r, 700));
-      const t = total() + (zone ? zone.fee : 0);
+      const t = total() + (zone ? zone.fee : 0) + stationFee(data.delivery);
       const sl = station && slots.find(s => slotKey(s) === data.slot);
       if (sl) sl.available = false;
       res = { ok: true, id: 'T-DEMO', units: units(), total: t, deposit: deposit(t),

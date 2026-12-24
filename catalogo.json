@@ -13,7 +13,7 @@
     {
       "id": "tazon-clasico", "categoria": "tazones", "destacado": true,
       "nombre": "Tazón blanco clásico 11 oz",
-      "precio": 3500, "desde": true, "oferta": "",
+      "precio": 3000, "desde": false, "oferta": "2 x $5.000",
       "imagen": "img/cafe.webp", "fotos": [], "dibujo": "taza",
       "desc": "El regalo de siempre: tazón de cerámica blanca con tu foto, nombre o frase.\n\n- 11 oz (≈ 330 ml)\n- Impresión a todo color por sublimación\n- **+$1.000** si lleva más de una foto o frase",
       "opciones": ["Tu foto", "Nombre o frase", "Diseño del catálogo"],
@@ -23,7 +23,7 @@
     {
       "id": "tazon-magico", "categoria": "tazones", "destacado": true,
       "nombre": "Tazón mágico",
-      "precio": 5500, "desde": true, "oferta": "",
+      "precio": 5500, "desde": false, "oferta": "",
       "imagen": "img/galaxia.webp", "fotos": [], "dibujo": "taza-magica",
       "desc": "El diseño aparece con el calor al servir una bebida caliente. Una sorpresa cada mañana.",
       "opciones": ["Tu foto", "Nombre o frase"],
@@ -33,7 +33,7 @@
     {
       "id": "tazon-color", "categoria": "tazones",
       "nombre": "Tazón con interior de color",
-      "precio": 5500, "desde": true, "oferta": "",
+      "precio": 4000, "desde": false, "oferta": "2 x $7.000",
       "imagen": "img/nieve.webp", "fotos": [], "dibujo": "taza-color",
       "desc": "Interior y asa de color para darle vida a tu diseño.",
       "opciones": ["Rojo", "Amarillo", "Azul"],
@@ -43,7 +43,7 @@
     {
       "id": "tazon-16oz", "categoria": "tazones",
       "nombre": "Tazón grande 16 oz",
-      "precio": 5500, "desde": true, "oferta": "",
+      "precio": 5000, "desde": false, "oferta": "2 x $9.000",
       "imagen": "img/montanas.webp", "fotos": [], "dibujo": "taza-grande",
       "desc": "Para los que no se conforman con una taza chica. Más espacio para la foto o la frase.\n\n- 16 oz (≈ 470 ml)",
       "opciones": ["Tu foto", "Nombre o frase", "Diseño del catálogo"],
