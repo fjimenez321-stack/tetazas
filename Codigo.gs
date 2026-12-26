@@ -23,6 +23,7 @@ const CONFIG = {
   MIN_UNITS: 2,          // pedido mínimo (unidades en total)
   DEPOSIT_PCT: 50,       // % de abono por transferencia
   SHEET_NAME: 'Pedidos',
+  STUDY_CATEGORY: 'Biodiversidad',  // subcarpeta con el material del sitio de biodiversidad: precio del archivo, sin mínimo de unidades ni tipo de tazón
   CACHE_SECONDS: 600,    // el catálogo se refresca cada 10 min
   MAX_PHOTOS: 6,
   // Seguridad y abuso
@@ -104,7 +105,7 @@ function doGet(e) {
   try {
     if (!p.action || p.action === 'catalog') {
       const cat = getCatalog_(p.fresh === '1');
-      return json_({ ok: true, minUnits: CONFIG.MIN_UNITS, depositPct: CONFIG.DEPOSIT_PCT,
+      return json_({ ok: true, studyCategory: CONFIG.STUDY_CATEGORY, minUnits: CONFIG.MIN_UNITS, depositPct: CONFIG.DEPOSIT_PCT,
                      products: cat.products, categories: cat.categories,
                      variants: variants_(), colors: CONFIG.COLORS,
                      pairDiscount: CONFIG.PAIR_DISCOUNT, stationFee: CONFIG.STATION_FEE, freeStations: CONFIG.FREE_STATIONS,
@@ -143,7 +144,7 @@ function doPost(e) {
     const byId = {};
     getCatalog_(false).products.forEach(function (p) { byId[p.id] = p; });
 
-    let units = 0, total = 0, mugs = 0;
+    let units = 0, total = 0, mugs = 0, study = 0;
     const lines = [];
     const packs = {};
     CONFIG.PACKS.forEach(function (pk) { packs[pk.id] = pk; });
@@ -162,6 +163,12 @@ function doPost(e) {
       }
       const p = byId[it.id];
       if (!p || !(q > 0) || q > 200) return;
+      if (isStudy_(p.category)) {                    // material de biodiversidad: precio fijo, sin variantes
+        units += q; study += q;
+        total += q * p.price;
+        lines.push(q + ' × ' + p.name + ' [' + CONFIG.STUDY_CATEGORY + '] ($' + fmt_(p.price) + ')');
+        return;
+      }
       const v = CONFIG.VARIANTS.filter(function (x) { return x.key === it.variant; })[0] || CONFIG.VARIANTS[0];
       const color = v.key === 'color' && CONFIG.COLORS.indexOf(it.color) >= 0 ? it.color : '';
       if (v.key === 'color' && !color) throw new Error('Elige el color del tazón "' + p.name + '".');
@@ -176,7 +183,7 @@ function doPost(e) {
                  (note ? ' — ' + note : ''));
     });
     if (!lines.length) throw new Error('El carrito está vacío o esos productos ya no están disponibles.');
-    if (units < CONFIG.MIN_UNITS) throw new Error('El pedido mínimo es de ' + CONFIG.MIN_UNITS + ' unidades.');
+    if (units > study && units - study < CONFIG.MIN_UNITS) throw new Error('El pedido mínimo es de ' + CONFIG.MIN_UNITS + ' unidades.');
 
     // Precio por pares: se descuenta PAIR_DISCOUNT por cada 2 tazones (sin contar packs)
     const pairOff = Math.floor(mugs / 2) * (CONFIG.PAIR_DISCOUNT || 0);
@@ -346,7 +353,13 @@ function product_(id, info, category, imgFiles, desc) {
   const urls = imgFiles.slice(0, CONFIG.MAX_IMAGES).map(function (f) {
     return 'https://drive.google.com/thumbnail?id=' + f.getId() + '&sz=w800';
   });
-  return { id: id, name: info.name, price: CONFIG.VARIANTS[0].price, category: category, desc: desc, img: urls[0], imgs: urls };
+  // Material de biodiversidad: precio del nombre del archivo. Tazones: el precio lo pone el tipo de tazón.
+  const price = isStudy_(category) && info.price ? info.price : CONFIG.VARIANTS[0].price;
+  return { id: id, name: info.name, price: price, category: category, desc: desc, img: urls[0], imgs: urls };
+}
+
+function isStudy_(category) {
+  return !!CONFIG.STUDY_CATEGORY && String(category || '').toLowerCase() === CONFIG.STUDY_CATEGORY.toLowerCase();
 }
 
 function sortFiles_(arr) {
@@ -360,7 +373,8 @@ function parseName_(fileName) {
                        .replace(/\s*(\(\d+\)|#\d+)$/, '');          // "(2)" o "#2" = otra foto del mismo
   const m = base.match(/^(.*?)[\s_-]+\$?(\d{1,3}(?:[.,]?\d{3})*)$/);
   const name = (m ? m[1] : base).replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
-  return { name: name, key: name.toLowerCase() };   // el número del nombre se ignora (ver VARIANTS)
+  // El número del nombre solo se usa en la categoría de biodiversidad (ver product_)
+  return { name: name, key: name.toLowerCase(), price: m ? Number(m[2].replace(/[.,]/g, '')) : 0 };
 }
 
 function isText_(f, mime) {
@@ -502,7 +516,7 @@ function setup() {
   const root = DriveApp.getFolderById(CONFIG.CATALOG_FOLDER_ID);
   share_(root);
   DriveApp.getFolderById(CONFIG.ORDERS_FOLDER_ID); // verifica que el ID sea válido
-  CacheService.getScriptCache().remove('catalog_v3');
+  CacheService.getScriptCache().remove('catalog_v4');
   Logger.log('Listo. Planilla: ' + getSpreadsheet_().getUrl());
   Logger.log('Hoja: ' + sh.getName() + ' · Productos: ' + getCatalog_(true).products.length);
 }

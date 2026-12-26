@@ -648,6 +648,7 @@ const CONFIG = {
       area: { w: 23, h: 9.5 } }   // ← confirma esta medida con tu plantilla de 16 oz
   ],
   // Se reemplazan por los del script al cargar (Codigo.gs > PAIR_DISCOUNT / STATION_FEE / FREE_STATIONS)
+  STUDY_CATEGORY: '',        // categoría de material de biodiversidad (precio fijo, sin mínimo); viene del script
   PAIR_DISCOUNT: 1000,       // descuento por cada 2 tazones (2 blancos = $5.000)
   STATION_FEE: 500,          // entrega en estaciones fuera de Viña
   FREE_STATIONS: ['Recreo', 'Miramar', 'Viña del Mar', 'Hospital', 'Chorrillos', 'El Salto'],
@@ -803,6 +804,7 @@ async function loadCatalog(){
       if (Array.isArray(d.homeZones)) CONFIG.HOME_ZONES = d.homeZones;
       if (d.depositPct != null) CONFIG.DEPOSIT_PCT = d.depositPct;
       // Si el script aún no tiene estos valores (versión anterior), no se aplican: así el sitio cobra lo mismo que el script
+      CONFIG.STUDY_CATEGORY = d.studyCategory || '';
       CONFIG.PAIR_DISCOUNT = d.pairDiscount ?? 0;
       CONFIG.STATION_FEE = d.stationFee ?? 0;
       if (Array.isArray(d.freeStations)) CONFIG.FREE_STATIONS = d.freeStations;
@@ -866,18 +868,24 @@ const byId = id => products.find(p => p.id === id);
 const packTotal = p => p.price + Math.round(p.price * (p.ivaPct || 0) / 100);
 const units = () => cart.reduce((s, c) => s + c.qty * (byId(c.id)?.pack ? byId(c.id).units : 1), 0);
 const variant = c => CONFIG.VARIANTS.find(v => v.key === c.variant) || CONFIG.VARIANTS[0];
+/* Material de biodiversidad: precio fijo del archivo, sin tipo de tazón, no cuenta para el mínimo ni el precio por pares */
+const isStudy = p => !!(p && CONFIG.STUDY_CATEGORY && String(p.category || '').toLowerCase() === CONFIG.STUDY_CATEGORY.toLowerCase());
+const minUnits = () => cart.reduce((s, c) => { const p = byId(c.id); return s + (isStudy(p) ? 0 : c.qty * (p?.pack ? p.units : 1)); }, 0);
+const minLeft = () => { const n = minUnits(); return n > 0 ? Math.max(0, CONFIG.MIN_UNITS - n) : (cart.length ? 0 : CONFIG.MIN_UNITS); };
 const unitPrice = c => {
   const p = byId(c.id); if (!p) return 0;
   const v = variant(c);
+  if (isStudy(p)) return p.price;
   return p.pack ? packTotal(p) : (v.price != null ? v.price : p.price + v.extra) + (c.extra ? CONFIG.EXTRA_ELEMENT : 0);
 };
 const variantText = c => {
   const p = byId(c.id);
   if (p?.pack) return p.units + ' tazones' + (p.ivaPct ? ' · IVA incluido' : '');
+  if (isStudy(p)) return CONFIG.STUDY_CATEGORY + ' · precio fijo';
   return variant(c).label + (variant(c).key === 'color' && c.color ? ' · ' + c.color.toLowerCase() : '') +
          (c.extra ? ' · más de una foto o frase' : '');
 };
-const mugUnits = () => cart.reduce((s, c) => s + (byId(c.id)?.pack ? 0 : c.qty), 0);
+const mugUnits = () => cart.reduce((s, c) => { const p = byId(c.id); return s + (p?.pack || isStudy(p) ? 0 : c.qty); }, 0);
 const pairOff = () => Math.floor(mugUnits() / 2) * (CONFIG.PAIR_DISCOUNT || 0);
 const total = () => cart.reduce((s, c) => s + c.qty * unitPrice(c), 0) - pairOff();
 const stationFee = v => { const m = /^Estación (.+)$/.exec(v || '');
@@ -896,7 +904,7 @@ function addToCart(id){
   const c = cart.find(c => c.id === id && (c.variant || base) === base && !c.note);
   if (c) c.qty++; else cart.push({ id, qty: 1, note: '', variant: base, color: '' });
   saveCart();
-  const left = CONFIG.MIN_UNITS - units();
+  const left = minLeft();
   toast(left > 0 ? `Agregado · te falta ${left} para el mínimo` : 'Agregado al carrito');
 }
 
@@ -983,12 +991,15 @@ function renderCart(){
     <div class="item">
       <img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer">
       <div><h4>${esc(p.name)}</h4>
-        ${p.pack ? `<small class="psub">${esc(variantText(c))}</small>` : ''}
+        ${p.pack || isStudy(p) ? `<small class="psub">${esc(variantText(c))}</small>` : ''}
         <div class="sub">
           <div class="qty"><button data-q="${i}" data-d="-1" aria-label="Menos">−</button><span>${c.qty}</span><button data-q="${i}" data-d="1" aria-label="Más">+</button></div>
           <span class="price">${money(unitPrice(c) * c.qty)}</span>
         </div>
-        ${p.pack ? `
+        ${isStudy(p) ? `
+        <button class="rm" data-rm="${i}">Quitar</button>
+      </div>
+    </div>` : p.pack ? `
         <textarea data-note="${i}" maxlength="1500" rows="3" placeholder="Lista de nombres o detalle del diseño (también puedes enviarla después por WhatsApp)">${esc(c.note)}</textarea>
         <button class="rm" data-rm="${i}">Quitar</button>
       </div>
@@ -1005,8 +1016,8 @@ function renderCart(){
         <button class="rm" data-rm="${i}">Quitar</button>
       </div>
     </div>`}`; }).join('');
-  const left = CONFIG.MIN_UNITS - units();
-  const noColor = cart.some(c => !byId(c.id)?.pack && variant(c).key === 'color' && !c.color);
+  const left = minLeft();
+  const noColor = cart.some(c => !byId(c.id)?.pack && !isStudy(byId(c.id)) && variant(c).key === 'color' && !c.color);
   $('#pFoot').innerHTML = `
     ${noColor ? '<div class="warn">Elige el color de los tazones con interior de color.</div>' : ''}
     ${pairOff() ? `<div class="sum pair"><span>Precio por pares</span><span>−${money(pairOff())}</span></div>` : ''}

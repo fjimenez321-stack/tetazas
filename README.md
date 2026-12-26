@@ -68,6 +68,7 @@ En `Codigo.gs` → `HOME_MIN` es el monto mínimo en productos para ofrecer desp
 - **Tipos de tazón** (`VARIANTS` → `price`): blanco $3.000, interior de color $4.000, 16 oz $5.000, mágico $5.500. El precio del primero es el que se muestra en cada diseño.
 - **Precio por pares** (`PAIR_DISCOUNT`): $1.000 menos por cada 2 tazones, como en Marketplace (2 blancos $5.000, 2 de color $7.000, 2 de 16 oz $9.000).
 - **Entrega en estaciones** (`STATION_FEE`, `FREE_STATIONS`): gratis en las estaciones de Viña del Mar y +$500 por pedido en las demás.
+- **Biodiversidad** (`STUDY_CATEGORY`): lo que esté en la subcarpeta *Biodiversidad* del catálogo usa el precio del nombre del archivo (`pudú_3000.png` = $3.000), sin tipo de tazón, sin mínimo de unidades y sin precio por pares.
 - El sitio toma estos valores del script. Si el script publicado es una versión anterior, el sitio no aplica el precio por pares ni el cobro por estación, para no mostrar un total distinto al que se registra.
 
 ## Tipos de tazón (carrito)
