@@ -4,8 +4,7 @@ Todo con tu **cuenta personal de Gmail**. Toma unos 15 minutos.
 
 ## 1. Drive
 1. Crea una carpeta **Catálogo tazas**. Sube ahí las fotos de tus diseños.
-   - Nombre del archivo = nombre y precio: `Gato astronauta_3500.jpg`
-   - Sin precio → se usa $3.500. Ningún tazón baja de $3.500 (`MIN_PRICE`), aunque el archivo diga menos.
+   - Nombre del archivo = nombre del diseño: `Gato astronauta.jpg`. Si el nombre termina en un número (`_3500`), se ignora: el precio lo pone el tipo de tazón (ver *Tipos de tazón*).
    - Subcarpetas (`Animales`, `Frases`…) = categorías del sitio.
 2. Crea otra carpeta **Pedidos tazas** (ahí quedan las fotos que suban los clientes). Esta NO se comparte.
 3. Copia el ID de cada carpeta: es lo que va después de `/folders/` en la URL.
@@ -65,8 +64,53 @@ Hasta 10 fotos por producto (`MAX_IMAGES` en `Codigo.gs`).
 ## Despacho a domicilio
 En `Codigo.gs` → `HOME_MIN` es el monto mínimo en productos para ofrecer despacho ($10.000), y `HOME_ZONES` la lista de comunas con su costo (`fee`). El costo se suma al total y al abono, y la dirección queda en la columna "Entrega" de la hoja. Para cambiar comunas o tarifas, edítalas ahí y publica una nueva versión del script; si dejas `HOME_ZONES` vacío, la opción desaparece del sitio.
 
+## Precios y entrega (Codigo.gs)
+- **Tipos de tazón** (`VARIANTS` → `price`): blanco $3.000, interior de color $4.000, 16 oz $5.000, mágico $5.500. El precio del primero es el que se muestra en cada diseño.
+- **Precio por pares** (`PAIR_DISCOUNT`): $1.000 menos por cada 2 tazones, como en Marketplace (2 blancos $5.000, 2 de color $7.000, 2 de 16 oz $9.000).
+- **Entrega en estaciones** (`STATION_FEE`, `FREE_STATIONS`): gratis en las estaciones de Viña del Mar y +$500 por pedido en las demás.
+- **Biodiversidad** (`STUDY_CATEGORY`): lo que esté en la subcarpeta *Biodiversidad* del catálogo usa el precio del nombre del archivo (`pudú_3000.png` = $3.000), sin tipo de tazón, sin mínimo de unidades y sin precio por pares.
+- El sitio toma estos valores del script. Si el script publicado es una versión anterior, el sitio no aplica el precio por pares ni el cobro por estación, para no mostrar un total distinto al que se registra.
+
 ## Tipos de tazón (carrito)
-En `Codigo.gs` → `VARIANTS` defines los tipos y su recargo por unidad; en `COLORS`, los colores del tazón con interior de color. El sitio los toma del script, así que basta con cambiarlos ahí (y publicar una nueva versión).
+En `Codigo.gs` → `VARIANTS` defines los tipos y su precio por unidad; en `COLORS`, los colores del tazón con interior de color. El sitio los toma del script, así que basta con cambiarlos ahí (y publicar una nueva versión).
+
+## Catálogo de productos ("Todo lo que hago")
+Los productos que no son diseños de tazón (poleras, mousepads, puzzles, botellas, shoperos, mates, combos y extras) viven en **`catalogo.json`**. No pasan por el carrito: el cliente elige opciones, escribe qué quiere y el botón abre WhatsApp con el mensaje ya armado. Los diseños de tazón con carrito siguen saliendo de Drive, igual que antes.
+
+Cada producto es un bloque así:
+```json
+{
+  "id": "polera-infantil",          ← único, sin espacios
+  "categoria": "ropa",              ← id de una de las "categorias"
+  "nombre": "Polera infantil personalizada",
+  "precio": 8000,                   ← sin puntos; null = "Consultar"
+  "desde": false,                   ← true muestra "desde $8.000"
+  "oferta": "2 x $15.000",          ← etiqueta amarilla (opcional)
+  "fotos": ["img/catalogo/polera-1.webp", "img/catalogo/polera-2.webp"],
+  "imagen": "",                     ← portada si no hay fotos
+  "dibujo": "polera",               ← dibujo de reemplazo mientras no haya foto
+  "desc": "Texto con **negrita** y listas con - al inicio",
+  "opciones": ["Talla 2", "Talla 4"],
+  "accion": "whatsapp",             ← whatsapp · disenos · carrito · taller
+  "destacado": true,                ← aparece primero en "Todos"
+  "fuente": "marketplace",          ← de dónde salió
+  "marketplace_id": "1849174829709634",  ← número de la publicación (evita duplicados)
+  "publicado": "2026-12-24"
+}
+```
+- **Fotos:** súbelas a `img/catalogo/` (cuadradas, ~800 px, `.webp` o `.jpg`). Sin fotos se muestra un dibujo (`taza`, `taza-magica`, `taza-color`, `taza-grande`, `empavonada`, `polera`, `mousepad`, `puzzle`, `botella`, `shopero`, `mate`, `combo`, `combo-puzzle`, `bolsa`, `pincel`).
+- **Precios:** si cambias el precio de un tazón o sus recargos, cámbialo también en `Codigo.gs` (el carrito cobra con esos valores).
+- `catalogo.json` se carga siempre desde la red, así que no hace falta subir `VERSION` en `sw.js` al cambiarlo.
+
+## Copiar publicaciones de Facebook Marketplace al catálogo
+Facebook no deja leer Marketplace desde fuera, así que se hace con Claude en Chrome desde tu computador, donde ya tienes la sesión abierta:
+1. Abre tus publicaciones en Marketplace (*Marketplace → Tus publicaciones*).
+2. Pídele a Claude: "copia mis publicaciones de Marketplace al catálogo de tetazas". Por cada publicación activa lee el título, precio, descripción y fotos.
+3. Si ya hay un producto con ese `marketplace_id`, solo actualiza precio, texto y fotos; si no, crea uno nuevo con `"fuente": "marketplace"`. Elige la `categoria` y el `dibujo` según el tipo de producto.
+4. Guarda las fotos en `img/catalogo/<id>-1.webp`, `-2.webp`… y abre un PR con los cambios para que lo revises antes de publicar.
+5. Las publicaciones vendidas o eliminadas se marcan para que decidas si se quitan del catálogo.
+
+El texto de la publicación se copia como descripción, pero sin teléfonos, direcciones ni horarios de entrega (esos están en el sitio).
 
 ## Instalar como app
 El sitio se puede instalar en el celular (manifest + service worker):

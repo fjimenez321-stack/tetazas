@@ -6,9 +6,9 @@
  *  - GET  ?action=catalog&fresh=1 → igual, pero ignorando la caché
  *  - POST (JSON como text/plain) → registra un pedido en la hoja "Pedidos"
  *
- * Nombre de las fotos en Drive:  "Nombre del diseño_3500.jpg"
- *   → producto "Nombre del diseño" a $3.500
- *   Si no lleva precio, se usa DEFAULT_PRICE.
+ * Nombre de las fotos en Drive:  "Nombre del diseño.jpg" (o "Nombre del diseño_3500.jpg")
+ *   → producto "Nombre del diseño". El número del archivo ya no fija el precio:
+ *   el precio lo pone el tipo de tazón que elige el cliente (VARIANTS → price).
  *   Subcarpetas dentro de la carpeta de catálogo = categorías.
  *
  * Descripciones: un .txt, .md o Google Docs con el mismo nombre que la foto
@@ -21,10 +21,9 @@ const CONFIG = {
   ORDERS_FOLDER_ID:  '1cuKOlwFcVWMmhl4BWhmPavD8sES35b14',
   NOTIFY_EMAIL: 'fjimenez321@gmail.com',      // tu correo para recibir aviso de cada pedido ('' = sin aviso)
   MIN_UNITS: 2,          // pedido mínimo (unidades en total)
-  DEFAULT_PRICE: 3500,   // precio si el archivo no lo indica
-  MIN_PRICE: 3500,       // ningún tazón baja de este precio, aunque el archivo diga menos
   DEPOSIT_PCT: 50,       // % de abono por transferencia
   SHEET_NAME: 'Pedidos',
+  STUDY_CATEGORY: 'Biodiversidad',  // subcarpeta con el material del sitio de biodiversidad: precio del archivo, sin mínimo de unidades ni tipo de tazón
   CACHE_SECONDS: 600,    // el catálogo se refresca cada 10 min
   MAX_PHOTOS: 6,
   // Seguridad y abuso
@@ -36,18 +35,25 @@ const CONFIG = {
   EXTRA_ELEMENT: 1000,   // recargo por tazón con más de una foto o frase
   CUSTOM_PRICE: 5000,    // Taller: diseño desde cero, precio base por tazón (referencial)
   MAX_REF_PHOTOS: 4,     // Taller: fotos de referencia por solicitud
-  MAX_DESC: 1500,
-  MAX_IMAGES: 10,        // fotos máximas por producto        // largo máximo de cada descripción
-  // Tipos de tazón que el cliente elige en el carrito (extra = recargo por unidad)
+  MAX_DESC: 1500,        // largo máximo de cada descripción
+  MAX_IMAGES: 10,        // fotos máximas por producto
+  // Tipos de tazón que el cliente elige en el carrito. price = precio por unidad (igual que en Marketplace).
+  // El primero es el tazón base: su precio es el que se muestra en cada diseño.
   VARIANTS: [
-    { key: 'clasico', label: 'Clásico blanco 11 oz', extra: 0, size: 'tazón 11 oz', area: { w: 22, h: 8 } },
-    { key: 'magico',  label: 'Mágico', extra: 2000, size: 'tazón mágico 11 oz', area: { w: 22, h: 8 },
+    { key: 'clasico', label: 'Clásico blanco 11 oz', price: 3000, size: 'tazón 11 oz', area: { w: 22, h: 8 } },
+    { key: 'magico',  label: 'Mágico', price: 5500, size: 'tazón mágico 11 oz', area: { w: 22, h: 8 },
       hint: 'Tazón mágico: revela su diseño con el calor al servir una bebida caliente.' },
-    { key: 'color',   label: 'Interior de color', extra: 2000, size: 'tazón de color 11 oz', area: { w: 22, h: 8 },
+    { key: 'color',   label: 'Interior de color', price: 4000, size: 'tazón de color 11 oz', area: { w: 22, h: 8 },
       hint: 'Por defecto los tazones son blancos. Con esta opción el interior y el asa van en color: rojo, amarillo o azul.' },
-    { key: 'oz16',    label: 'Grande 16 oz', extra: 2000, size: 'tazón 16 oz',
+    { key: 'oz16',    label: 'Grande 16 oz', price: 5000, size: 'tazón 16 oz',
       area: { w: 23, h: 9.5 } }   // ← confirma esta medida con tu plantilla de 16 oz
   ],
+  // Precio por pares, como en Marketplace: cada 2 tazones se descuenta esto
+  // (2 blancos $5.000 · 2 de color $7.000 · 2 de 16 oz $9.000).
+  PAIR_DISCOUNT: 1000,
+  // Entrega en estaciones: gratis en las de Viña del Mar, en el resto se cobra STATION_FEE por pedido.
+  STATION_FEE: 500,
+  FREE_STATIONS: ['Recreo', 'Miramar', 'Viña del Mar', 'Hospital', 'Chorrillos', 'El Salto'],
   COLORS: ['Rojo', 'Amarillo', 'Azul'],  // para "Interior de color"
   // Despacho a domicilio: solo para pedidos con productos desde HOME_MIN.
   // fee = costo del despacho a esa comuna. Agrega, quita o cambia comunas aquí.
@@ -99,9 +105,10 @@ function doGet(e) {
   try {
     if (!p.action || p.action === 'catalog') {
       const cat = getCatalog_(p.fresh === '1');
-      return json_({ ok: true, minUnits: CONFIG.MIN_UNITS, depositPct: CONFIG.DEPOSIT_PCT,
+      return json_({ ok: true, studyCategory: CONFIG.STUDY_CATEGORY, minUnits: CONFIG.MIN_UNITS, depositPct: CONFIG.DEPOSIT_PCT,
                      products: cat.products, categories: cat.categories,
-                     variants: CONFIG.VARIANTS, colors: CONFIG.COLORS,
+                     variants: variants_(), colors: CONFIG.COLORS,
+                     pairDiscount: CONFIG.PAIR_DISCOUNT, stationFee: CONFIG.STATION_FEE, freeStations: CONFIG.FREE_STATIONS,
                      packs: CONFIG.PACKS, homeMin: CONFIG.HOME_MIN, homeZones: CONFIG.HOME_ZONES,
                      extraElement: CONFIG.EXTRA_ELEMENT, customPrice: CONFIG.CUSTOM_PRICE,
                      slots: readSlots_().filter(function (s) { return s.status !== 'Desactivado'; }).map(function (s) {
@@ -137,7 +144,7 @@ function doPost(e) {
     const byId = {};
     getCatalog_(false).products.forEach(function (p) { byId[p.id] = p; });
 
-    let units = 0, total = 0;
+    let units = 0, total = 0, mugs = 0, study = 0;
     const lines = [];
     const packs = {};
     CONFIG.PACKS.forEach(function (pk) { packs[pk.id] = pk; });
@@ -156,12 +163,19 @@ function doPost(e) {
       }
       const p = byId[it.id];
       if (!p || !(q > 0) || q > 200) return;
+      if (isStudy_(p.category)) {                    // material de biodiversidad: precio fijo, sin variantes
+        units += q; study += q;
+        total += q * p.price;
+        lines.push(q + ' × ' + p.name + ' [' + CONFIG.STUDY_CATEGORY + '] ($' + fmt_(p.price) + ')');
+        return;
+      }
       const v = CONFIG.VARIANTS.filter(function (x) { return x.key === it.variant; })[0] || CONFIG.VARIANTS[0];
       const color = v.key === 'color' && CONFIG.COLORS.indexOf(it.color) >= 0 ? it.color : '';
       if (v.key === 'color' && !color) throw new Error('Elige el color del tazón "' + p.name + '".');
       const extra = it.extra ? CONFIG.EXTRA_ELEMENT : 0;
-      const unit = p.price + v.extra + extra;
+      const unit = v.price + extra;
       units += q;
+      mugs += q;
       total += q * unit;
       const note = clean_(it.note, 150);
       lines.push(q + ' × ' + p.name + ' [' + v.label + (color ? ' ' + color.toLowerCase() : '') +
@@ -169,7 +183,20 @@ function doPost(e) {
                  (note ? ' — ' + note : ''));
     });
     if (!lines.length) throw new Error('El carrito está vacío o esos productos ya no están disponibles.');
-    if (units < CONFIG.MIN_UNITS) throw new Error('El pedido mínimo es de ' + CONFIG.MIN_UNITS + ' unidades.');
+    if (units > study && units - study < CONFIG.MIN_UNITS) throw new Error('El pedido mínimo es de ' + CONFIG.MIN_UNITS + ' unidades.');
+
+    // Precio por pares: se descuenta PAIR_DISCOUNT por cada 2 tazones (sin contar packs)
+    const pairOff = Math.floor(mugs / 2) * (CONFIG.PAIR_DISCOUNT || 0);
+    if (pairOff) { total -= pairOff; lines.push('Precio por pares (' + Math.floor(mugs / 2) + ' × 2) (−$' + fmt_(pairOff) + ')'); }
+
+    // Entrega en estaciones: gratis en las de Viña, el resto paga STATION_FEE
+    if (isStation) {
+      const st = delivery.replace(/^Estación /, '');
+      if ((CONFIG.FREE_STATIONS || []).indexOf(st) < 0 && CONFIG.STATION_FEE) {
+        total += CONFIG.STATION_FEE;
+        lines.push('Entrega en estación ' + st + ' ($' + fmt_(CONFIG.STATION_FEE) + ')');
+      }
+    }
 
     // Despacho a domicilio: comuna válida, dirección y monto mínimo en productos
     if (/^Domicilio /.test(delivery)) {
@@ -240,7 +267,7 @@ function doPost(e) {
 function getCatalog_(fresh) {
   const cache = CacheService.getScriptCache();
   if (!fresh) {
-    const hit = cache.get('catalog_v3');
+    const hit = cache.get('catalog_v4');
     if (hit) return JSON.parse(hit);
   }
   const products = [], categories = [];
@@ -257,7 +284,7 @@ function getCatalog_(fresh) {
   });
   categories.sort(function (a, b) { return a.name.localeCompare(b.name, 'es'); });
   const out = { products: products, categories: categories };
-  try { cache.put('catalog_v3', JSON.stringify(out), CONFIG.CACHE_SECONDS); } catch (_) {}
+  try { cache.put('catalog_v4', JSON.stringify(out), CONFIG.CACHE_SECONDS); } catch (_) {}
   return out;
 }
 
@@ -312,11 +339,27 @@ function readFolder_(folder, category, out) {
   return cat ? readText_(cat) : '';
 }
 
+/** Tipos de tazón para el sitio: agrega "extra" (diferencia con el tazón base) para las pantallas que lo usan. */
+function variants_() {
+  const base = CONFIG.VARIANTS[0].price;
+  return CONFIG.VARIANTS.map(function (v) {
+    const o = {}; Object.keys(v).forEach(function (k) { o[k] = v[k]; });
+    o.extra = v.price - base;
+    return o;
+  });
+}
+
 function product_(id, info, category, imgFiles, desc) {
   const urls = imgFiles.slice(0, CONFIG.MAX_IMAGES).map(function (f) {
     return 'https://drive.google.com/thumbnail?id=' + f.getId() + '&sz=w800';
   });
-  return { id: id, name: info.name, price: info.price, category: category, desc: desc, img: urls[0], imgs: urls };
+  // Material de biodiversidad: precio del nombre del archivo. Tazones: el precio lo pone el tipo de tazón.
+  const price = isStudy_(category) && info.price ? info.price : CONFIG.VARIANTS[0].price;
+  return { id: id, name: info.name, price: price, category: category, desc: desc, img: urls[0], imgs: urls };
+}
+
+function isStudy_(category) {
+  return !!CONFIG.STUDY_CATEGORY && String(category || '').toLowerCase() === CONFIG.STUDY_CATEGORY.toLowerCase();
 }
 
 function sortFiles_(arr) {
@@ -330,8 +373,8 @@ function parseName_(fileName) {
                        .replace(/\s*(\(\d+\)|#\d+)$/, '');          // "(2)" o "#2" = otra foto del mismo
   const m = base.match(/^(.*?)[\s_-]+\$?(\d{1,3}(?:[.,]?\d{3})*)$/);
   const name = (m ? m[1] : base).replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
-  return { name: name, key: name.toLowerCase(),
-           price: Math.max(CONFIG.MIN_PRICE, m ? Number(m[2].replace(/[.,]/g, '')) : CONFIG.DEFAULT_PRICE) };
+  // El número del nombre solo se usa en la categoría de biodiversidad (ver product_)
+  return { name: name, key: name.toLowerCase(), price: m ? Number(m[2].replace(/[.,]/g, '')) : 0 };
 }
 
 function isText_(f, mime) {
@@ -405,7 +448,7 @@ function saveRequest_(data, lock) {
   throttle_(phone);
   if (!idea && !data.sketch) throw new Error('Cuéntanos tu idea o arma un boceto.');
   const qty = Math.max(CONFIG.MIN_UNITS, Math.min(500, Math.floor(Number(data.qty)) || CONFIG.MIN_UNITS));
-  const v = CONFIG.VARIANTS.filter(function (x) { return x.key === data.variant; })[0] || CONFIG.VARIANTS[0];
+  const v = variants_().filter(function (x) { return x.key === data.variant; })[0] || variants_()[0];
   const color = v.key === 'color' && CONFIG.COLORS.indexOf(data.color) >= 0 ? ' ' + data.color.toLowerCase() : '';
   const estimate = qty * (CONFIG.CUSTOM_PRICE + v.extra);
 
@@ -473,7 +516,7 @@ function setup() {
   const root = DriveApp.getFolderById(CONFIG.CATALOG_FOLDER_ID);
   share_(root);
   DriveApp.getFolderById(CONFIG.ORDERS_FOLDER_ID); // verifica que el ID sea válido
-  CacheService.getScriptCache().remove('catalog_v3');
+  CacheService.getScriptCache().remove('catalog_v4');
   Logger.log('Listo. Planilla: ' + getSpreadsheet_().getUrl());
   Logger.log('Hoja: ' + sh.getName() + ' · Productos: ' + getCatalog_(true).products.length);
 }

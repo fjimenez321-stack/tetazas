@@ -1,0 +1,184 @@
+{
+  "_ayuda": "Catálogo de productos de Té-tazas. Para agregar un producto copia un bloque de 'productos', cambia los datos y súbelo. precio: número sin puntos (5000) o null para mostrar 'Consultar'. fotos: rutas dentro del repo (img/catalogo/...) o enlaces; si está vacío se usa 'imagen' o el dibujo de 'dibujo'. accion: 'whatsapp' (pedido por WhatsApp), 'disenos' (lleva a los diseños de tazón con carrito), 'carrito' (agrega 'carrito_id' al carrito) o 'taller'. Los campos 'fuente', 'marketplace_id' y 'publicado' sirven para copiar publicaciones de Facebook Marketplace sin duplicarlas; no se muestran en el sitio.",
+  "actualizado": "2026-12-24",
+  "categorias": [
+    { "id": "tazones", "nombre": "Tazones", "desc": "Cerámica sublimada con tu foto, nombre o frase. Te mostramos el diseño antes de imprimir." },
+    { "id": "ropa", "nombre": "Poleras", "desc": "Poleras de algodón para niños, estampadas con sublimación y vinilo." },
+    { "id": "escritorio", "nombre": "Escritorio y juegos", "desc": "Mousepads y puzzles con la foto que quieras." },
+    { "id": "botellas", "nombre": "Botellas, shoperos y mates", "desc": "Para el agua, la cerveza o el mate, con nombre o diseño a elección." },
+    { "id": "regalos", "nombre": "Packs de regalo", "desc": "Combos listos para regalar. Suman más y cuestan menos que por separado." },
+    { "id": "extras", "nombre": "Extras", "desc": "Detalles para que tu regalo llegue listo para entregar." }
+  ],
+  "productos": [
+    {
+      "id": "tazon-clasico", "categoria": "tazones", "destacado": true,
+      "nombre": "Tazón blanco clásico 11 oz",
+      "precio": 3000, "desde": false, "oferta": "2 x $5.000",
+      "imagen": "img/cafe.webp", "fotos": [], "dibujo": "taza",
+      "desc": "El regalo de siempre: tazón de cerámica blanca con tu foto, nombre o frase.\n\n- 11 oz (≈ 330 ml)\n- Impresión a todo color por sublimación\n- **+$1.000** si lleva más de una foto o frase",
+      "opciones": ["Tu foto", "Nombre o frase", "Diseño del catálogo"],
+      "accion": "disenos",
+      "fuente": "sitio", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "tazon-magico", "categoria": "tazones", "destacado": true,
+      "nombre": "Tazón mágico",
+      "precio": 5500, "desde": false, "oferta": "",
+      "imagen": "img/galaxia.webp", "fotos": [], "dibujo": "taza-magica",
+      "desc": "El diseño aparece con el calor al servir una bebida caliente. Una sorpresa cada mañana.",
+      "opciones": ["Tu foto", "Nombre o frase"],
+      "accion": "disenos",
+      "fuente": "sitio", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "tazon-color", "categoria": "tazones",
+      "nombre": "Tazón con interior de color",
+      "precio": 4000, "desde": false, "oferta": "2 x $7.000",
+      "imagen": "img/nieve.webp", "fotos": [], "dibujo": "taza-color",
+      "desc": "Interior y asa de color para darle vida a tu diseño.",
+      "opciones": ["Rojo", "Amarillo", "Azul"],
+      "accion": "disenos",
+      "fuente": "sitio", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "tazon-16oz", "categoria": "tazones",
+      "nombre": "Tazón grande 16 oz",
+      "precio": 5000, "desde": false, "oferta": "2 x $9.000",
+      "imagen": "img/montanas.webp", "fotos": [], "dibujo": "taza-grande",
+      "desc": "Para los que no se conforman con una taza chica. Más espacio para la foto o la frase.\n\n- 16 oz (≈ 470 ml)",
+      "opciones": ["Tu foto", "Nombre o frase", "Diseño del catálogo"],
+      "accion": "disenos",
+      "fuente": "sitio", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "taza-empavonada", "categoria": "tazones",
+      "nombre": "Taza empavonada de vidrio 11 oz",
+      "precio": 5000, "desde": false, "oferta": "2 x $9.000",
+      "imagen": "", "fotos": [], "dibujo": "empavonada",
+      "desc": "Vidrio esmerilado traslúcido: un acabado elegante y distinto para tu diseño.\n\n- 11 oz",
+      "opciones": ["Tu foto", "Nombre o frase"],
+      "accion": "whatsapp",
+      "fuente": "", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "polera-infantil", "categoria": "ropa", "destacado": true,
+      "nombre": "Polera infantil personalizada",
+      "precio": 8000, "desde": false, "oferta": "2 x $15.000",
+      "imagen": "", "fotos": [], "dibujo": "polera",
+      "desc": "Polera de algodón con el dibujo, nombre o foto que quieras.\n\n- Tallas 2 a 12 años\n- Estampado en sublimación y vinilo\n- Ideal para cumpleaños y fotos familiares",
+      "opciones": ["Talla 2", "Talla 4", "Talla 6", "Talla 8", "Talla 10", "Talla 12"],
+      "accion": "whatsapp",
+      "fuente": "", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "mousepad", "categoria": "escritorio",
+      "nombre": "Mousepad personalizado 24 × 20 cm",
+      "precio": 5000, "desde": false, "oferta": "2 x $9.000",
+      "imagen": "", "fotos": [], "dibujo": "mousepad",
+      "desc": "Tu foto o diseño favorito siempre a la vista en el escritorio.",
+      "opciones": ["Tu foto", "Nombre o frase"],
+      "accion": "whatsapp",
+      "fuente": "", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "puzzle", "categoria": "escritorio",
+      "nombre": "Puzzle con tu foto",
+      "precio": 5000, "desde": false, "oferta": "",
+      "imagen": "", "fotos": [], "dibujo": "puzzle",
+      "desc": "Arma tu recuerdo pieza por pieza. Un regalo entretenido para grandes y chicos.\n\n- 40 piezas, tamaño A4\n- o 30 piezas, 15 × 20 cm",
+      "opciones": ["40 piezas A4", "30 piezas 15 × 20 cm"],
+      "accion": "whatsapp",
+      "fuente": "", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "botella", "categoria": "botellas",
+      "nombre": "Botella personalizada",
+      "precio": null, "desde": false, "oferta": "",
+      "imagen": "", "fotos": [], "dibujo": "botella",
+      "desc": "Botella con nombre y diseño a elección. Perfecta para el colegio, el gimnasio o regalar a las amigas.",
+      "opciones": ["Nombre", "Diseño a elección"],
+      "accion": "whatsapp",
+      "fuente": "", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "shopero", "categoria": "botellas",
+      "nombre": "Shopero personalizado",
+      "precio": null, "desde": false, "oferta": "",
+      "imagen": "", "fotos": [], "dibujo": "shopero",
+      "desc": "Shopero con el escudo de tu equipo, un nombre o una frase.",
+      "opciones": ["Equipo", "Nombre o frase"],
+      "accion": "whatsapp",
+      "fuente": "", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "mate", "categoria": "botellas",
+      "nombre": "Mate personalizado",
+      "precio": null, "desde": false, "oferta": "",
+      "imagen": "", "fotos": [], "dibujo": "mate",
+      "desc": "Mate blanco en forma de copa, con nombre o diseño.",
+      "opciones": ["Nombre", "Diseño a elección"],
+      "accion": "whatsapp",
+      "fuente": "", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "combo-mousepad-tazon", "categoria": "regalos", "destacado": true,
+      "nombre": "Combo mousepad + tazón",
+      "precio": 7000, "desde": false, "oferta": "",
+      "imagen": "", "fotos": [], "dibujo": "combo",
+      "desc": "Mousepad y tazón con el mismo diseño. El regalo para el escritorio.",
+      "opciones": ["Mismo diseño", "Diseños distintos"],
+      "accion": "whatsapp",
+      "fuente": "", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "combo-mousepad-2-tazones", "categoria": "regalos",
+      "nombre": "Combo mousepad + 2 tazones",
+      "precio": 9000, "desde": false, "oferta": "",
+      "imagen": "", "fotos": [], "dibujo": "combo",
+      "desc": "Un mousepad y dos tazones personalizados. Para regalar en pareja o dejarse uno.",
+      "opciones": ["Mismo diseño", "Diseños distintos"],
+      "accion": "whatsapp",
+      "fuente": "", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "combo-puzzle-tazon", "categoria": "regalos",
+      "nombre": "Pack puzzle + tazón",
+      "precio": 7000, "desde": false, "oferta": "",
+      "imagen": "", "fotos": [], "dibujo": "combo-puzzle",
+      "desc": "Puzzle y tazón con la misma foto: para armar el recuerdo con un café al lado.",
+      "opciones": ["40 piezas A4", "30 piezas 15 × 20 cm"],
+      "accion": "whatsapp",
+      "fuente": "", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "pack-curso", "categoria": "regalos",
+      "nombre": "Pack de curso: 30 tazones",
+      "precio": 100000, "desde": false, "oferta": "+ IVA",
+      "imagen": "img/profe.webp", "fotos": [], "dibujo": "taza",
+      "desc": "30 tazones clásicos personalizados, uno para cada estudiante o colega.\n\n- Mismo diseño con el nombre de cada uno, o diseños distintos\n- Ideal para fin de año, graduaciones y regalos de curso",
+      "opciones": [],
+      "accion": "carrito", "carrito_id": "pack:curso",
+      "fuente": "sitio", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "bolsa-etiqueta", "categoria": "extras",
+      "nombre": "Bolsa de regalo + etiqueta",
+      "precio": 1000, "desde": false, "oferta": "adicional",
+      "imagen": "", "fotos": [], "dibujo": "bolsa",
+      "desc": "Agrégala a cualquier producto y tu regalo llega listo para entregar.",
+      "opciones": [],
+      "accion": "whatsapp",
+      "fuente": "", "marketplace_id": "", "publicado": ""
+    },
+    {
+      "id": "diseno-desde-cero", "categoria": "extras",
+      "nombre": "Diseño desde cero",
+      "precio": 5000, "desde": true, "oferta": "por tazón",
+      "imagen": "", "fotos": [], "dibujo": "pincel",
+      "desc": "¿Tienes una idea propia? Cuéntanos qué imaginas y te enviamos una propuesta antes de cobrar nada.",
+      "opciones": [],
+      "accion": "taller",
+      "fuente": "sitio", "marketplace_id": "", "publicado": ""
+    }
+  ]
+}
